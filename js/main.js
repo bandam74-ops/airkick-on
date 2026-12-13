@@ -2,6 +2,13 @@
 (function () {
   "use strict";
 
+  /* The site (with membership server) lives on Cloudflare; send old GitHub Pages visitors there */
+  var CANONICAL = "https://airkick-on.airkick.workers.dev";
+  if (/\.github\.io$/.test(location.hostname)) {
+    location.replace(CANONICAL + location.pathname.replace(/^\/airkick-on/, "") + location.search + location.hash);
+    return;
+  }
+
   var LANGS = window.AIRKICK_LANGS;
   var DEFAULT_LANG = window.AIRKICK_DEFAULT_LANG;
   var I18N = window.AIRKICK_I18N;
@@ -254,29 +261,130 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
-  /* Login / join actions: membership system is not live yet, so show a notice.
-     Nothing typed into the form is sent or stored. */
-  function bindNotices() {
-    var show = function (scope, key) {
-      var box = scope.querySelector(".notice");
-      if (!box) return;
-      box.setAttribute("data-i18n", key);
-      box.textContent = t(key);
-      box.hidden = false;
-    };
-    document.querySelectorAll("form[data-notice]").forEach(function (form) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var pw = form.querySelector('input[type="password"]');
-        if (pw) pw.value = "";
-        show(form, form.getAttribute("data-notice"));
+  /* ---------------- membership (Cloudflare Worker /api) ---------------- */
+  var me = null;
+
+  function api(path, body) {
+    var opts = { method: body ? "POST" : "GET", credentials: "same-origin", headers: {} };
+    if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch("/api/auth/" + path, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.error || "server_error");
+        return data;
       });
+    }, function () { throw new Error("network"); });
+  }
+
+  function showNotice(scope, key, isError) {
+    var box = scope.querySelector(".notice");
+    if (!box) return;
+    box.setAttribute("data-i18n", key);
+    box.textContent = t(key);
+    box.classList.toggle("notice--error", !!isError);
+    box.hidden = false;
+  }
+  function errKey(code) {
+    var key = "err." + code;
+    return I18N[DEFAULT_LANG][key] ? key : "err.server_error";
+  }
+
+  /* Swap LOGIN / JOIN US for MY PAGE / LOGOUT once signed in */
+  function renderAuthState() {
+    document.querySelectorAll(".util .btn--ghost, .drawer__actions .btn--ghost").forEach(function (a) {
+      a.setAttribute("href", me ? "mypage.html" : "login.html");
+      a.setAttribute("data-i18n", me ? "util.mypage" : "util.login");
+      if (me && page === "mypage") a.setAttribute("aria-current", "page");
     });
+    document.querySelectorAll(".util .btn--primary, .drawer__actions .btn--primary").forEach(function (a) {
+      a.setAttribute("href", me ? "#logout" : "join.html");
+      a.setAttribute("data-i18n", me ? "util.logout" : "util.join");
+      if (me) { a.setAttribute("data-logout", ""); a.removeAttribute("aria-current"); }
+      else a.removeAttribute("data-logout");
+    });
+    if (page === "mypage" && me) {
+      var typeKey = me.memberType === "master" ? "join.master.title" : "join.dojang.title";
+      document.querySelectorAll("[data-me]").forEach(function (el) {
+        var f = el.getAttribute("data-me");
+        if (f === "memberTypeLabel") { el.setAttribute("data-i18n", typeKey); el.textContent = t(typeKey); }
+        else if (f === "createdAt") el.textContent = (me.createdAt || "").slice(0, 10);
+        else el.textContent = me[f] || "";
+      });
+      var hello = document.querySelector('[data-i18n^="mypage.hello"]');
+      if (hello) { var hk = me.memberType === "master" ? "mypage.hello.master" : "mypage.hello"; hello.setAttribute("data-i18n", hk); hello.textContent = t(hk); }
+    }
+    applyLang(currentLang);
+  }
+
+  function bindAuth() {
+    // Logout (header button or my page button)
+    document.addEventListener("click", function (e) {
+      var el = e.target.closest("[data-logout]");
+      if (!el) return;
+      e.preventDefault();
+      api("logout", {}).catch(function () {}).then(function () { location.href = "index.html"; });
+    });
+
+    // Plain notices (e.g. "forgot password")
     document.querySelectorAll("a[data-notice], button[data-notice]").forEach(function (el) {
       el.addEventListener("click", function (e) {
         e.preventDefault();
-        show(el.closest("form, .plan") || document, el.getAttribute("data-notice"));
+        showNotice(el.closest("form") || document, el.getAttribute("data-notice"));
       });
+    });
+
+    var form = document.querySelector("form[data-auth]");
+    if (form) {
+      var mode = form.getAttribute("data-auth");
+      var submit = form.querySelector('[type="submit"]');
+
+      if (mode === "signup") {
+        var type = new URLSearchParams(location.search).get("type");
+        var radio = type && form.querySelector('input[name="memberType"][value="' + type + '"]');
+        if (radio) radio.checked = true;
+        var syncOrg = function () {
+          var v = form.querySelector('input[name="memberType"]:checked').value;
+          var lbl = form.querySelector("[data-org-label]");
+          lbl.setAttribute("data-i18n", "signup.org." + v);
+          lbl.textContent = t("signup.org." + v);
+        };
+        form.querySelectorAll('input[name="memberType"]').forEach(function (r) { r.addEventListener("change", syncOrg); });
+        syncOrg();
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var d = {};
+        new FormData(form).forEach(function (v, k) { d[k] = typeof v === "string" ? v.trim() : v; });
+        var body;
+        if (mode === "login") {
+          if (!d.email || !d.password) return showNotice(form, "err.invalid_credentials", true);
+          body = { email: d.email, password: form.password.value, remember: !!d.remember };
+        } else {
+          if (!d.name || !d.orgName || !d.country || !d.email || !form.password.value) return showNotice(form, "err.required", true);
+          if (form.password.value.length < 8) return showNotice(form, "err.weak_password", true);
+          if (form.password.value !== form.password2.value) return showNotice(form, "err.password_mismatch", true);
+          body = { memberType: d.memberType, name: d.name, orgName: d.orgName, country: d.country, email: d.email, password: form.password.value };
+        }
+        submit.disabled = true;
+        showNotice(form, "auth.loading");
+        api(mode, body).then(function () {
+          location.href = "mypage.html";
+        }, function (err) {
+          submit.disabled = false;
+          form.password.value = "";
+          if (form.password2) form.password2.value = "";
+          showNotice(form, errKey(err.message), true);
+        });
+      });
+    }
+
+    api("me").then(function (data) {
+      me = data.user;
+      if (me && (page === "login" || page === "join")) { location.replace("mypage.html"); return; }
+      if (!me && page === "mypage") { location.replace("login.html"); return; }
+      renderAuthState();
+    }, function () {
+      if (page === "mypage") location.replace("login.html");
     });
   }
 
@@ -285,10 +393,10 @@
   renderFooter();
   bindHeader();
   bindHero();
-  bindNotices();
   var lang = initialLang();
   Promise.all([loadDict(DEFAULT_LANG), loadDict(lang)]).then(function () {
     applyLang(lang);
+    bindAuth();
     document.documentElement.classList.add("i18n-ready");
     bindReveal();
   });

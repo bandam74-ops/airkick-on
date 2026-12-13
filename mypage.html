@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIRKICK ON</title>
+  <meta name="description" content="AIRKICK ON — Global Taekwondo Education Platform">
+  <meta name="theme-color" content="#05070c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n/languages.js"></script>
+  <script src="js/i18n/ko.js"></script>
+  <script src="js/i18n/en.js"></script>
+</head>
+<body data-page="mypage" data-title-key="meta.title.mypage">
+
+<main class="auth">
+  <div class="container auth__inner">
+    <div class="auth__intro">
+      <p class="eyebrow reveal" data-i18n="mypage.eyebrow"></p>
+      <h1 class="auth__title reveal" data-delay="1" data-i18n="mypage.title"></h1>
+      <p class="auth__desc reveal" data-delay="2"><span data-me="name"></span><span data-i18n="mypage.hello"></span></p>
+    </div>
+
+    <div class="auth__card reveal" data-delay="2" data-mypage>
+      <dl class="info">
+        <div><dt data-i18n="signup.type"></dt><dd data-me="memberTypeLabel"></dd></div>
+        <div><dt data-i18n="signup.name"></dt><dd data-me="name"></dd></div>
+        <div><dt data-i18n="signup.org"></dt><dd data-me="orgName"></dd></div>
+        <div><dt data-i18n="signup.country"></dt><dd data-me="country"></dd></div>
+        <div><dt data-i18n="login.email"></dt><dd data-me="email"></dd></div>
+        <div><dt data-i18n="mypage.since"></dt><dd data-me="createdAt"></dd></div>
+      </dl>
+      <button type="button" class="btn btn--ghost btn--lg auth__submit" data-logout data-i18n="util.logout"></button>
+    </div>
+  </div>
+</main>
+
+<script src="js/main.js"></script>
+</body>
+</html>

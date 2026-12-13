@@ -24,18 +24,18 @@
       <p class="auth__desc reveal" data-delay="2" data-i18n="login.desc"></p>
     </div>
 
-    <form class="auth__card reveal" data-delay="2" data-notice="login.notice" novalidate>
+    <form class="auth__card reveal" data-delay="2" data-auth="login" novalidate>
       <label class="field">
         <span data-i18n="login.email"></span>
-        <input type="email" name="email" autocomplete="username" data-i18n-attr="placeholder:login.email.ph">
+        <input type="email" name="email" autocomplete="username" required data-i18n-attr="placeholder:login.email.ph">
       </label>
       <label class="field">
         <span data-i18n="login.password"></span>
-        <input type="password" name="password" autocomplete="current-password" data-i18n-attr="placeholder:login.password.ph">
+        <input type="password" name="password" autocomplete="current-password" required data-i18n-attr="placeholder:login.password.ph">
       </label>
       <div class="auth__row">
         <label class="check"><input type="checkbox" name="remember"><span data-i18n="login.remember"></span></label>
-        <a href="#" class="auth__link" data-notice="login.notice" data-i18n="login.forgot"></a>
+        <a href="#" class="auth__link" data-notice="login.forgot.notice" data-i18n="login.forgot"></a>
       </div>
       <button type="submit" class="btn btn--primary btn--lg auth__submit" data-i18n="login.submit"></button>
       <p class="notice" role="status" hidden></p>
