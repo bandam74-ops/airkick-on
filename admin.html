@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIRKICK ON</title>
+  <meta name="description" content="AIRKICK ON — Global Taekwondo Education Platform">
+  <meta name="theme-color" content="#05070c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n/languages.js"></script>
+  <script src="js/i18n/ko.js"></script>
+  <script src="js/i18n/en.js"></script>
+</head>
+<body data-page="admin" data-title-key="meta.title.admin">
+
+<main class="admin">
+  <div class="container">
+    <header class="admin__head">
+      <div>
+        <p class="eyebrow" data-i18n="admin.eyebrow"></p>
+        <h1 class="admin__title" data-i18n="admin.title"></h1>
+      </div>
+      <a class="btn btn--ghost" id="exportCsv" href="/api/admin/users.csv" data-i18n="admin.export"></a>
+    </header>
+
+    <p class="notice notice--error" id="adminForbidden" data-i18n="admin.forbidden" hidden></p>
+
+    <div id="adminApp" hidden>
+      <section class="stats" aria-label="Summary">
+        <button type="button" class="stat" data-filter=""><span data-i18n="admin.stat.total"></span><strong data-stat="total">–</strong></button>
+        <button type="button" class="stat" data-filter="type=dojang"><span data-i18n="admin.stat.dojang"></span><strong data-stat="dojang">–</strong></button>
+        <button type="button" class="stat" data-filter="type=master"><span data-i18n="admin.stat.master"></span><strong data-stat="master">–</strong></button>
+        <button type="button" class="stat stat--warn" data-filter="status=pending"><span data-i18n="admin.stat.pending"></span><strong data-stat="pending">–</strong></button>
+        <button type="button" class="stat" data-filter="status=suspended"><span data-i18n="admin.stat.suspended"></span><strong data-stat="suspended">–</strong></button>
+        <div class="stat stat--static"><span data-i18n="admin.stat.recent"></span><strong data-stat="recent">–</strong></div>
+      </section>
+
+      <form class="filters" id="filters" role="search">
+        <input type="search" name="q" class="filters__search" data-i18n-attr="placeholder:admin.search.ph;aria-label:admin.search.ph">
+        <select name="type" data-i18n-attr="aria-label:admin.filter.type">
+          <option value="" data-i18n="admin.filter.all"></option>
+          <option value="dojang" data-i18n="join.dojang.title"></option>
+          <option value="master" data-i18n="join.master.title"></option>
+        </select>
+        <select name="status" data-i18n-attr="aria-label:admin.filter.status">
+          <option value="" data-i18n="admin.filter.all"></option>
+          <option value="active" data-i18n="admin.status.active"></option>
+          <option value="pending" data-i18n="admin.status.pending"></option>
+          <option value="suspended" data-i18n="admin.status.suspended"></option>
+        </select>
+      </form>
+
+      <p class="notice" id="adminMsg" role="status" hidden></p>
+
+      <div class="table-wrap">
+        <table class="members">
+          <thead>
+            <tr>
+              <th data-i18n="admin.col.name"></th>
+              <th data-i18n="admin.col.type"></th>
+              <th data-i18n="admin.col.org"></th>
+              <th data-i18n="admin.col.status"></th>
+              <th data-i18n="admin.col.role"></th>
+              <th data-i18n="admin.col.joined"></th>
+              <th data-i18n="admin.col.lastlogin"></th>
+              <th data-i18n="admin.col.actions"></th>
+            </tr>
+          </thead>
+          <tbody id="memberRows"></tbody>
+        </table>
+        <p class="members__empty" id="emptyMsg" data-i18n="admin.empty" hidden></p>
+      </div>
+
+      <nav class="pager" aria-label="Pages">
+        <button type="button" class="btn btn--ghost" id="prevPage" data-i18n="admin.prev"></button>
+        <span id="pageInfo"></span>
+        <button type="button" class="btn btn--ghost" id="nextPage" data-i18n="admin.next"></button>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<script src="js/main.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

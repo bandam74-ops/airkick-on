@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
   member_type   TEXT    NOT NULL CHECK (member_type IN ('dojang', 'master')),
   org_name      TEXT    NOT NULL DEFAULT '',
   country       TEXT    NOT NULL DEFAULT '',
-  status        TEXT    NOT NULL DEFAULT 'active',
+  status        TEXT    NOT NULL DEFAULT 'active',  -- active | pending | suspended
+  role          TEXT    NOT NULL DEFAULT 'member',  -- member | admin
   created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
   last_login_at TEXT
 );
@@ -27,3 +28,4 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   count        INTEGER NOT NULL,
   window_start INTEGER NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_users_created ON users(created_at);

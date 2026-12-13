@@ -165,6 +165,7 @@
       b.setAttribute("aria-checked", String(b.getAttribute("data-lang") === code));
     });
     updateVideoLabel();
+    document.dispatchEvent(new CustomEvent("airkick:lang", { detail: code }));
   }
 
   function setLang(code) {
@@ -301,6 +302,7 @@
       if (me) { a.setAttribute("data-logout", ""); a.removeAttribute("aria-current"); }
       else a.removeAttribute("data-logout");
     });
+    document.querySelectorAll("[data-admin-only]").forEach(function (el) { el.hidden = !(me && me.isAdmin); });
     if (page === "mypage" && me) {
       var typeKey = me.memberType === "master" ? "join.master.title" : "join.dojang.title";
       document.querySelectorAll("[data-me]").forEach(function (el) {
@@ -381,12 +383,15 @@
     api("me").then(function (data) {
       me = data.user;
       if (me && (page === "login" || page === "join")) { location.replace("mypage.html"); return; }
-      if (!me && page === "mypage") { location.replace("login.html"); return; }
+      if (!me && (page === "mypage" || page === "admin")) { location.replace("login.html"); return; }
       renderAuthState();
+      document.dispatchEvent(new CustomEvent("airkick:auth", { detail: me }));
     }, function () {
-      if (page === "mypage") location.replace("login.html");
+      if (page === "mypage" || page === "admin") location.replace("login.html");
     });
   }
+
+  window.AIRKICK = { t: t, errKey: errKey, lang: function () { return currentLang; }, applyLang: function () { applyLang(currentLang); } };
 
   /* ---------------- boot ---------------- */
   renderHeader();
