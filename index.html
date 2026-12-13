@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIRKICK ON — ABOUT AIRKICK</title>
+  <meta name="description" content="AIRKICK ON — Global Taekwondo Education Platform">
+  <meta name="theme-color" content="#05070c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n/languages.js"></script>
+  <script src="js/i18n/ko.js"></script>
+  <script src="js/i18n/en.js"></script>
+</head>
+<body data-page="about" data-title-key="meta.title.about">
+
+<main>
+  <!-- ===== 1PAGE · SECTION 1 — MAIN VISUAL ===== -->
+  <section class="hero" aria-label="AIRKICK ON">
+    <div class="hero__fallback" aria-hidden="true"></div>
+    <div class="hero__media" aria-hidden="true">
+      <!-- Replace with the AIRKICK demonstration/technique clip (short, silent loop) -->
+      <video autoplay muted loop playsinline preload="auto" poster="assets/img/hero-poster.jpg">
+        <source src="assets/video/hero.webm" type="video/webm">
+        <source src="assets/video/hero.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="hero__shade" aria-hidden="true"></div>
+
+    <div class="container hero__content">
+      <p class="eyebrow reveal" data-i18n="hero.eyebrow"></p>
+      <h1 class="hero__title reveal" data-delay="1">Airkick<br><span class="accent">On</span></h1>
+      <p class="hero__slogan reveal" data-delay="2"><b>&mdash;</b><span data-i18n="hero.slogan"></span></p>
+      <p class="hero__lead reveal" data-delay="2" data-i18n="hero.lead"></p>
+      <div class="hero__actions reveal" data-delay="3">
+        <a class="btn btn--primary btn--lg" href="contents.html" data-i18n="hero.cta.contents"></a>
+        <a class="btn btn--ghost btn--lg" href="#join" data-i18n="hero.cta.join"></a>
+      </div>
+      <div class="hero__meta">
+        <button type="button" class="video-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span></button>
+      </div>
+    </div>
+
+    <a class="scroll-cue" href="#values"><span data-i18n="hero.scroll"></span><i></i></a>
+  </section>
+
+  <!-- ===== Core values (from project overview) ===== -->
+  <section class="section section--navy" id="values">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <p class="eyebrow reveal" data-i18n="values.eyebrow"></p>
+          <h2 class="section__title reveal" data-delay="1" data-i18n="values.title"></h2>
+        </div>
+        <p class="section__desc reveal" data-delay="2" data-i18n="values.desc"></p>
+      </div>
+      <div class="values">
+        <article class="value reveal">
+          <span class="value__no">01</span>
+          <h3 class="value__name">OPEN</h3>
+          <p class="value__sub" data-i18n="values.open.sub"></p>
+          <p class="value__text" data-i18n="values.open.text"></p>
+        </article>
+        <article class="value reveal" data-delay="1">
+          <span class="value__no">02</span>
+          <h3 class="value__name">WELFARE</h3>
+          <p class="value__sub" data-i18n="values.welfare.sub"></p>
+          <p class="value__text" data-i18n="values.welfare.text"></p>
+        </article>
+        <article class="value reveal" data-delay="2">
+          <span class="value__no">03</span>
+          <h3 class="value__name">NETWORK</h3>
+          <p class="value__sub" data-i18n="values.network.sub"></p>
+          <p class="value__text" data-i18n="values.network.text"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/main.js"></script>
+</body>
+</html>

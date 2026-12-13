@@ -1,0 +1,20 @@
+# AIRKICK ON — Global Taekwondo Education Platform
+
+KICK THE TIME. Static site (HTML/CSS/vanilla JS, no build step).
+
+## Run locally
+```
+npx serve .        # or: python -m http.server
+```
+Then open http://localhost:3000 (or :8000).
+
+## Structure
+- `index.html` — ABOUT AIRKICK (에어킥 소개)
+- `contents.html` — CONTENTS (교육 콘텐츠)
+- `airkick-on.html` — AIRKICK ON (에어킥 온)
+- `js/main.js` — shared header/footer, language switching, hero video, scroll reveal
+- `js/i18n/` — translations. Add a language: copy `en.js`, translate, register it in `languages.js`.
+- `css/style.css` — design tokens (black / white / deep navy / electric blue) and all styles
+- `assets/` — logo, hero video, photos (see `assets/README.md`)
+
+Language order of precedence: `?lang=xx` URL param → saved choice → browser language → Korean.
