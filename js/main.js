@@ -317,6 +317,25 @@
     applyLang(currentLang);
   }
 
+  /* Signup received: account waits for admin approval */
+  function showPendingDone(form) {
+    form.textContent = "";
+    form.classList.add("auth__card--done");
+    var mk = function (tag, cls, key) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      e.setAttribute("data-i18n", key);
+      e.textContent = t(key);
+      form.appendChild(e);
+      return e;
+    };
+    mk("p", "done__mark", "signup.pending.mark");
+    mk("h2", "done__title", "signup.pending.title");
+    mk("p", "done__text", "signup.pending.text");
+    mk("a", "btn btn--primary btn--lg auth__submit", "signup.pending.home").setAttribute("href", "index.html");
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   function bindAuth() {
     // Logout (header button or my page button)
     document.addEventListener("click", function (e) {
@@ -369,7 +388,8 @@
         }
         submit.disabled = true;
         showNotice(form, "auth.loading");
-        api(mode, body).then(function () {
+        api(mode, body).then(function (data) {
+          if (data.pending) return showPendingDone(form);
           location.href = "mypage.html";
         }, function (err) {
           submit.disabled = false;

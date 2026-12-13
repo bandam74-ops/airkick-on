@@ -83,7 +83,7 @@ window.AIRKICK_I18N.en = {
   "util.logout": "LOGOUT",
   "login.forgot.notice": "If you forgot your password, please contact the AIRKICK team. Password reset is coming soon.",
   "signup.title": "Sign up",
-  "signup.desc": "Fill in the form below and your account is ready right away.",
+  "signup.desc": "Submit your application. Once an admin approves it, you can log in.",
   "signup.type": "Membership",
   "signup.name": "Name",
   "signup.name.ph": "Your full name",
@@ -163,6 +163,13 @@ window.AIRKICK_I18N.en = {
   "err.forbidden": "You don't have permission.",
   "err.unauthorized": "Please log in again.",
   "err.not_found": "Member not found.",
+
+  "signup.pending.mark": "APPLICATION RECEIVED",
+  "signup.pending.title": "Application received",
+  "signup.pending.text": "Once an admin approves your membership, you can log in with your email and password. Thank you for your patience.",
+  "signup.pending.home": "Back to home",
+  "admin.approve": "Approve",
+  "admin.approved": "Approved. They can now log in.",
 
   "footer.tagline": "GLOBAL TAEKWONDO EDUCATION PLATFORM",
   "footer.copy": "© AIRKICK. All rights reserved."

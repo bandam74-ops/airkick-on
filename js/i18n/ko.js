@@ -83,7 +83,7 @@ window.AIRKICK_I18N.ko = {
   "util.logout": "로그아웃",
   "login.forgot.notice": "비밀번호를 잊으셨다면 에어킥 운영팀에 문의해 주세요. 비밀번호 재설정 기능은 준비 중입니다.",
   "signup.title": "회원가입 신청",
-  "signup.desc": "아래 정보를 입력하면 바로 가입이 완료되고 로그인됩니다.",
+  "signup.desc": "가입 신청 후 관리자 승인이 완료되면 로그인해서 이용할 수 있습니다.",
   "signup.type": "회원 유형",
   "signup.name": "이름",
   "signup.name.ph": "예: 홍길동",
@@ -163,6 +163,13 @@ window.AIRKICK_I18N.ko = {
   "err.forbidden": "권한이 없습니다.",
   "err.unauthorized": "다시 로그인해 주세요.",
   "err.not_found": "회원을 찾을 수 없습니다.",
+
+  "signup.pending.mark": "APPLICATION RECEIVED",
+  "signup.pending.title": "가입 신청이 접수되었습니다",
+  "signup.pending.text": "관리자가 확인 후 승인하면 가입하신 이메일과 비밀번호로 로그인할 수 있습니다. 승인까지 조금만 기다려 주세요.",
+  "signup.pending.home": "홈으로",
+  "admin.approve": "승인",
+  "admin.approved": "승인했습니다. 이제 로그인할 수 있습니다.",
 
   "footer.tagline": "GLOBAL TAEKWONDO EDUCATION PLATFORM",
   "footer.copy": "© AIRKICK. All rights reserved."

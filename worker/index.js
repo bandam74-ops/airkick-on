@@ -79,12 +79,18 @@ async function signup(request, env) {
 
   const salt = randomBytes(16);
   const hash = await hashPassword(password, salt);
+  // Every new member waits for admin approval — except owner admins (ADMIN_EMAILS),
+  // who would otherwise have nobody to approve them.
+  const isOwner = adminEmails(env).includes(email);
+  const status = isOwner ? "active" : "pending";
   const result = await env.DB.prepare(
-    `INSERT INTO users (email, password_hash, password_salt, name, member_type, org_name, country)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).bind(email, toB64(hash), toB64(salt), name, memberType, orgName, country).run();
+    `INSERT INTO users (email, password_hash, password_salt, name, member_type, org_name, country, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(email, toB64(hash), toB64(salt), name, memberType, orgName, country, status).run();
 
   const userId = result.meta.last_row_id;
+  if (status === "pending") return json({ pending: true }, 201);
+
   const cookie = await createSession(env, userId, false);
   const user = await getUser(env, userId);
   return json({ user }, 201, { "Set-Cookie": cookie });

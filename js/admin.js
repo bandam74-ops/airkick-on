@@ -137,13 +137,21 @@
       cell(tr, t("admin.col.joined"), localTime(u.createdAt, false));
       cell(tr, t("admin.col.lastlogin"), localTime(u.lastLoginAt, true));
 
-      var del = null;
+      var actions = null;
       if (!locked) {
-        del = el("button", "link-danger", t("admin.delete"));
+        actions = el("div", "row-actions");
+        if (u.status === "pending") {
+          var ok = el("button", "btn btn--primary btn--sm", t("admin.approve"));
+          ok.type = "button";
+          ok.dataset.action = "approve";
+          actions.appendChild(ok);
+        }
+        var del = el("button", "link-danger", t("admin.delete"));
         del.type = "button";
         del.dataset.action = "delete";
+        actions.appendChild(del);
       }
-      cell(tr, t("admin.col.actions"), del);
+      cell(tr, t("admin.col.actions"), actions);
       rows.appendChild(tr);
     });
 
@@ -179,6 +187,17 @@
   });
 
   rows.addEventListener("click", function (e) {
+    var ok = e.target.closest('[data-action="approve"]');
+    if (ok) {
+      var pu = findUser(ok);
+      if (!pu) return;
+      ok.disabled = true;
+      api("POST", "users/" + pu.id + "/update", { status: "active" }).then(function () {
+        flash("admin.approved");
+        return refresh();
+      }, function (err) { fail(err); ok.disabled = false; });
+      return;
+    }
     var b = e.target.closest('[data-action="delete"]');
     if (!b) return;
     var u = findUser(b);
