@@ -25,17 +25,41 @@
     </div>
   </section>
 
-  <!-- Detailed sections will be added here -->
   <section class="section">
     <div class="container">
-      <div class="placeholder reveal">
-        <span class="placeholder__tag" data-i18n="placeholder.tag"></span>
-        <p data-i18n="placeholder.text"></p>
+      <div class="section__head">
+        <div>
+          <p class="eyebrow" data-i18n="videos.eyebrow"></p>
+          <h2 class="section__title" data-i18n="videos.title"></h2>
+        </div>
+        <p class="section__desc" data-i18n="videos.desc"></p>
       </div>
+      <div class="videos" id="publicVideos" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="section section--navy cta-band">
+    <div class="container cta-band__inner">
+      <div>
+        <p class="eyebrow" data-i18n="contents.more.eyebrow"></p>
+        <h2 class="section__title" data-i18n="contents.more.title"></h2>
+        <p class="section__desc" data-i18n="contents.more.desc"></p>
+      </div>
+      <a class="btn btn--primary btn--lg" href="airkick-on.html" data-i18n="contents.more.cta"></a>
     </div>
   </section>
 </main>
 
 <script src="js/main.js"></script>
+<script src="js/videos.js"></script>
+<script>
+  (function () {
+    var box = document.getElementById("publicVideos");
+    var draw = function (list) { window.AIRKICK_VIDEOS.render(box, list, "videos.empty"); };
+    var cache = [];
+    window.AIRKICK_VIDEOS.load("public").then(function (v) { cache = v; draw(v); }, function () { draw([]); });
+    document.addEventListener("airkick:lang", function () { draw(cache); });
+  })();
+</script>
 </body>
 </html>

@@ -403,11 +403,11 @@
     api("me").then(function (data) {
       me = data.user;
       if (me && (page === "login" || page === "join")) { location.replace("mypage.html"); return; }
-      if (!me && (page === "mypage" || page === "admin")) { location.replace("login.html"); return; }
+      if (!me && (page === "mypage" || page === "admin" || page === "siteedit")) { location.replace("login.html"); return; }
       renderAuthState();
       document.dispatchEvent(new CustomEvent("airkick:auth", { detail: me }));
     }, function () {
-      if (page === "mypage" || page === "admin") location.replace("login.html");
+      if (page === "mypage" || page === "admin" || page === "siteedit") location.replace("login.html");
     });
   }
 

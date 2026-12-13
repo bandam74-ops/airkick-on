@@ -130,6 +130,10 @@
         cell(tr, t("admin.col.status"), ss);
       }
 
+      var gradeOpts = [["premium", "grade.premium"], ["ambassador", "grade.ambassador"]];
+      cell(tr, t("admin.col.grade"), locked ? el("span", "grade-badge grade-badge--" + u.grade, t("grade." + u.grade))
+        : select("grade", gradeOpts, u.grade, t("admin.col.grade")));
+
       var roleOpts = [["member", "admin.role.member"], ["admin", "admin.role.admin"]];
       cell(tr, t("admin.col.role"), locked ? t(u.isAdmin ? "admin.role.admin" : "admin.role.member")
         : select("role", roleOpts, u.role, t("admin.col.role")));
@@ -178,6 +182,7 @@
     var ask = null;
     if (s.name === "status" && s.value === "suspended") ask = "admin.confirm.suspend";
     if (s.name === "role" && s.value === "admin") ask = "admin.confirm.admin";
+    if (s.name === "grade" && s.value === "ambassador") ask = "admin.confirm.ambassador";
     if (ask && !window.confirm(fill(t(ask), u))) { render(); return; }
     s.disabled = true;
     api("POST", "users/" + u.id + "/update", body).then(function () {

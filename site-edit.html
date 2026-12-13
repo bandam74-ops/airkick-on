@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIRKICK ON</title>
+  <meta name="description" content="AIRKICK ON — Global Taekwondo Education Platform">
+  <meta name="theme-color" content="#05070c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n/languages.js"></script>
+  <script src="js/i18n/ko.js"></script>
+  <script src="js/i18n/en.js"></script>
+</head>
+<body data-page="siteedit" data-title-key="meta.title.siteedit">
+
+<main class="editor">
+  <div class="container">
+    <header class="editor__head">
+      <div>
+        <p class="eyebrow" data-i18n="edit.eyebrow"></p>
+        <h1 class="admin__title" data-i18n="edit.title"></h1>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab is-active" data-tab="edit" data-i18n="edit.tab.edit"></button>
+        <button type="button" role="tab" class="tab" data-tab="inquiries"><span data-i18n="edit.tab.inquiries"></span> <span class="count" id="unreadCount" hidden></span></button>
+      </nav>
+    </header>
+
+    <!-- ============ EDIT ============ -->
+    <form id="siteForm" class="editor__form" data-panel="edit" novalidate>
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.basic"></h2>
+        <label class="field"><span data-i18n="edit.name"></span>
+          <input name="name" data-field="name" maxlength="60" required data-i18n-attr="placeholder:edit.name.ph"></label>
+        <label class="field"><span data-i18n="edit.slug"></span>
+          <div class="slug">
+            <span class="slug__prefix" id="slugPrefix"></span>
+            <input name="slug" id="slug" maxlength="30" required autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:edit.slug.ph">
+          </div>
+          <small class="hint" id="slugHint" data-i18n="edit.slug.hint"></small>
+        </label>
+        <label class="field"><span data-i18n="edit.tagline"></span>
+          <input data-field="tagline" maxlength="120" data-i18n-attr="placeholder:edit.tagline.ph"></label>
+        <label class="switch"><input type="checkbox" id="published"><span class="switch__ui"></span>
+          <span><strong data-i18n="edit.published"></strong><small data-i18n="edit.published.hint"></small></span></label>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.images"></h2>
+        <div class="img-grid-2">
+          <div class="field"><span data-i18n="edit.logo"></span><div class="img-field img-field--logo" data-img="logo" data-max="600"></div></div>
+          <div class="field"><span data-i18n="edit.hero"></span><div class="img-field img-field--wide" data-img="hero" data-max="1920"></div></div>
+        </div>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.about"></h2>
+        <label class="field"><span data-i18n="edit.description"></span>
+          <textarea data-field="description" rows="7" maxlength="5000" data-i18n-attr="placeholder:edit.description.ph"></textarea></label>
+        <div class="field"><span><span data-i18n="edit.interior"></span> <small class="hint-inline" data-i18n="edit.interior.limit"></small></span>
+          <div class="img-list" data-imgs="interior" data-limit="12"></div></div>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.owner"></h2>
+        <div class="person">
+          <div class="img-field img-field--person" data-img="owner.photo" data-max="900"></div>
+          <div class="person__fields">
+            <div class="row-2">
+              <label class="field"><span data-i18n="edit.person.name"></span><input data-field="owner.name" maxlength="40"></label>
+              <label class="field"><span data-i18n="edit.person.title"></span><input data-field="owner.title" maxlength="40" data-i18n-attr="placeholder:edit.owner.title.ph"></label>
+            </div>
+            <label class="field"><span data-i18n="edit.owner.greeting"></span>
+              <textarea data-field="owner.greeting" rows="6" maxlength="3000" data-i18n-attr="placeholder:edit.owner.greeting.ph"></textarea></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.instructors"></h2>
+        <div id="instructors" class="repeat"></div>
+        <button type="button" class="btn btn--ghost" id="addInstructor" data-i18n="edit.instructors.add"></button>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.schedule"></h2>
+        <div class="rows" id="schedule" data-cols="name,days,time,target"></div>
+        <button type="button" class="btn btn--ghost" data-add-row="schedule" data-i18n="edit.row.add"></button>
+        <h3 class="ed-sub" data-i18n="edit.fees"></h3>
+        <div class="rows" id="fees" data-cols="name,price,note"></div>
+        <button type="button" class="btn btn--ghost" data-add-row="fees" data-i18n="edit.row.add"></button>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title"><span data-i18n="edit.gallery"></span> <small class="hint-inline" data-i18n="edit.gallery.limit"></small></h2>
+        <div class="img-list" data-imgs="gallery" data-limit="40"></div>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.contact"></h2>
+        <label class="field"><span data-i18n="edit.address"></span><input data-field="contact.address" maxlength="200" data-i18n-attr="placeholder:edit.address.ph"></label>
+        <div class="row-2">
+          <label class="field"><span data-i18n="edit.addressDetail"></span><input data-field="contact.addressDetail" maxlength="100"></label>
+          <label class="field"><span data-i18n="edit.phone"></span><input data-field="contact.phone" maxlength="30" inputmode="tel" data-i18n-attr="placeholder:edit.phone.ph"></label>
+        </div>
+        <label class="field"><span data-i18n="edit.hours"></span><input data-field="contact.hours" maxlength="200" data-i18n-attr="placeholder:edit.hours.ph"></label>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.sns"></h2>
+        <div class="row-2">
+          <label class="field"><span>Instagram</span><input data-field="sns.instagram" inputmode="url" placeholder="https://instagram.com/..."></label>
+          <label class="field"><span>YouTube</span><input data-field="sns.youtube" inputmode="url" placeholder="https://youtube.com/@..."></label>
+          <label class="field"><span>Facebook</span><input data-field="sns.facebook" inputmode="url" placeholder="https://facebook.com/..."></label>
+          <label class="field"><span data-i18n="edit.sns.blog"></span><input data-field="sns.blog" inputmode="url" placeholder="https://blog.naver.com/..."></label>
+          <label class="field"><span data-i18n="edit.sns.kakao"></span><input data-field="sns.kakao" inputmode="url" placeholder="https://pf.kakao.com/..."></label>
+          <label class="field"><span data-i18n="edit.sns.website"></span><input data-field="sns.website" inputmode="url" placeholder="https://"></label>
+        </div>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.inquiry"></h2>
+        <label class="switch"><input type="checkbox" data-field="inquiryEnabled"><span class="switch__ui"></span>
+          <span><strong data-i18n="edit.inquiry.on"></strong><small data-i18n="edit.inquiry.hint"></small></span></label>
+      </section>
+
+      <div class="savebar">
+        <p class="savebar__msg" id="saveMsg" role="status"></p>
+        <a class="btn btn--ghost" id="viewSite" href="#" target="_blank" rel="noopener" hidden data-i18n="edit.view"></a>
+        <button type="submit" class="btn btn--primary" id="saveBtn" data-i18n="edit.save"></button>
+      </div>
+    </form>
+
+    <!-- ============ INQUIRIES ============ -->
+    <section data-panel="inquiries" hidden>
+      <div id="inquiryList" class="inquiries"></div>
+    </section>
+  </div>
+</main>
+
+<script src="js/main.js"></script>
+<script src="js/site-edit.js"></script>
+</body>
+</html>

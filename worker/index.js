@@ -8,10 +8,13 @@
  *   GET  /api/auth/me
  */
 
+import { handleSite, serveDojangPage, serveImage, createInquiry, deleteUserImages } from "./site.js";
+import { listVideos, handleAdminVideos, GRADES } from "./videos.js";
+import { hashPassword, sha256, timingSafeEqual, randomBytes, toB64, fromB64, toB64Url, json, readJson, clean, isEmail, nowSec, getCookie } from "./lib.js";
+
 const SESSION_COOKIE = "ak_session";
 const SESSION_SHORT = 60 * 60 * 24;        // 1 day  (no "keep me signed in")
 const SESSION_LONG = 60 * 60 * 24 * 30;    // 30 days
-const PBKDF2_ITERATIONS = 100000;          // Workers' maximum for PBKDF2
 const MAX_FAILED = 5;                      // failed logins per email…
 const FAIL_WINDOW = 15 * 60;               // …within 15 minutes
 const MEMBER_TYPES = ["dojang", "master"];
@@ -27,6 +30,13 @@ export default {
         return json({ error: "server_error" }, 500);
       }
     }
+    try {
+      if (url.pathname.startsWith("/img/")) return await serveImage(env, url);
+      if (url.pathname.startsWith("/d/")) return await serveDojangPage(request, env, url, await currentUser(request, env));
+    } catch (err) {
+      console.error(err);
+      return new Response("Server error", { status: 500 });
+    }
     return env.ASSETS.fetch(request);
   },
 };
@@ -38,7 +48,9 @@ async function handleApi(request, env, url) {
     // CSRF protection: same-origin JSON requests only
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return json({ error: "forbidden" }, 403);
-    if (!(request.headers.get("Content-Type") || "").includes("application/json")) {
+    const isUpload = url.pathname === "/api/site/upload";
+    if (isUpload && origin !== url.origin) return json({ error: "forbidden" }, 403);
+    if (!isUpload && !(request.headers.get("Content-Type") || "").includes("application/json")) {
       return json({ error: "bad_request" }, 400);
     }
   }
@@ -48,6 +60,18 @@ async function handleApi(request, env, url) {
     case "POST /api/auth/login":  return login(request, env);
     case "POST /api/auth/logout": return logout(request, env);
     case "GET /api/auth/me":      return me(request, env);
+  }
+
+  // Public
+  const inq = url.pathname.match(/^\/api\/public\/site\/([^/]+)\/inquiry$/);
+  if (inq && request.method === "POST") return createInquiry(request, env, decodeURIComponent(inq[1]));
+  if (request.method === "GET" && url.pathname === "/api/videos") return listVideos(env, url, await currentUser(request, env));
+
+  // Signed-in members
+  if (url.pathname === "/api/site" || url.pathname.startsWith("/api/site/")) {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: "unauthorized" }, 401);
+    return handleSite(request, env, url, user);
   }
 
   if (url.pathname.startsWith("/api/admin/")) return handleAdmin(request, env, url);
@@ -186,7 +210,7 @@ async function currentUser(request, env) {
   return user && user.status === "active" ? user : null;
 }
 
-const USER_COLUMNS = "id, email, name, member_type, org_name, country, status, role, created_at, last_login_at";
+const USER_COLUMNS = "id, email, name, member_type, org_name, country, status, role, grade, created_at, last_login_at";
 
 async function getUser(env, id) {
   const u = await env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).bind(id).first();
@@ -203,7 +227,7 @@ function toUser(u, env) {
   return {
     id: u.id, email: u.email, name: u.name, memberType: u.member_type,
     orgName: u.org_name, country: u.country, status: u.status,
-    role: u.role, isAdmin: u.role === "admin" || bootstrapAdmin, bootstrapAdmin,
+    grade: u.grade, role: u.role, isAdmin: u.role === "admin" || bootstrapAdmin, bootstrapAdmin,
     createdAt: u.created_at, lastLoginAt: u.last_login_at,
   };
 }
@@ -220,6 +244,7 @@ async function handleAdmin(request, env, url) {
   if (!admin.isAdmin) return json({ error: "forbidden" }, 403);
 
   const path = url.pathname;
+  if (path.startsWith("/api/admin/videos")) return handleAdminVideos(request, env, url);
   if (request.method === "GET" && path === "/api/admin/stats") return adminStats(env);
   if (request.method === "GET" && path === "/api/admin/users") return adminList(env, url);
   if (request.method === "GET" && path === "/api/admin/users.csv") return adminCsv(env, url);
@@ -244,10 +269,11 @@ async function adminStats(env) {
       SUM(member_type = 'master') AS master,
       SUM(status = 'pending') AS pending,
       SUM(status = 'suspended') AS suspended,
+      SUM(grade = 'ambassador') AS ambassador,
       SUM(created_at >= datetime('now', '-7 days')) AS recent
     FROM users`).first();
   const n = (v) => Number(v || 0);
-  return json({ total: n(r.total), dojang: n(r.dojang), master: n(r.master), pending: n(r.pending), suspended: n(r.suspended), recent: n(r.recent) });
+  return json({ total: n(r.total), dojang: n(r.dojang), master: n(r.master), pending: n(r.pending), suspended: n(r.suspended), ambassador: n(r.ambassador), recent: n(r.recent) });
 }
 
 function buildFilter(url) {
@@ -263,6 +289,8 @@ function buildFilter(url) {
   }
   if (MEMBER_TYPES.includes(type)) { where.push("member_type = ?"); args.push(type); }
   if (STATUSES.includes(status)) { where.push("status = ?"); args.push(status); }
+  const grade = url.searchParams.get("grade");
+  if (GRADES.includes(grade)) { where.push("grade = ?"); args.push(grade); }
   return { sql: where.length ? `WHERE ${where.join(" AND ")}` : "", args };
 }
 
@@ -286,12 +314,12 @@ async function adminCsv(env, url) {
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // prevent spreadsheet formula injection
     return `"${s.replace(/"/g, '""')}"`;
   };
-  const head = ["ID", "이름", "이메일", "회원유형", "도장명/소속", "국가", "상태", "권한", "가입일", "최근 로그인"];
+  const head = ["ID", "이름", "이메일", "회원유형", "도장명/소속", "국가", "상태", "등급", "권한", "가입일", "최근 로그인"];
   const typeKo = { dojang: "회원 도장", master: "파견사범" };
   const statusKo = { active: "활성", pending: "승인 대기", suspended: "정지" };
   const rows = results.map((u) => [
     u.id, u.name, u.email, typeKo[u.member_type] || u.member_type, u.org_name, u.country,
-    statusKo[u.status] || u.status, u.role === "admin" ? "관리자" : "회원", u.created_at, u.last_login_at || "",
+    statusKo[u.status] || u.status, u.grade === "ambassador" ? "엠버서더" : "프리미엄", u.role === "admin" ? "관리자" : "회원", u.created_at, u.last_login_at || "",
   ].map(cell).join(","));
   const date = new Date().toISOString().slice(0, 10);
   return new Response("﻿" + [head.map(cell).join(","), ...rows].join("\r\n"), {
@@ -316,6 +344,10 @@ async function adminUpdate(request, env, target) {
     if (!ROLES.includes(body.role)) return json({ error: "bad_request" }, 400);
     sets.push("role = ?"); args.push(body.role);
   }
+  if (body.grade !== undefined) {
+    if (!GRADES.includes(body.grade)) return json({ error: "bad_request" }, 400);
+    sets.push("grade = ?"); args.push(body.grade);
+  }
   if (body.memberType !== undefined) {
     if (!MEMBER_TYPES.includes(body.memberType)) return json({ error: "bad_request" }, 400);
     sets.push("member_type = ?"); args.push(body.memberType);
@@ -332,67 +364,14 @@ async function adminUpdate(request, env, target) {
 }
 
 async function adminDelete(env, id) {
+  await deleteUserImages(env, id);
   await env.DB.batch([
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM images WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM inquiries WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM sites WHERE user_id = ?").bind(id),
     env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id),
   ]);
   return json({ ok: true });
 }
 
-/* ---------------- crypto ---------------- */
-
-async function hashPassword(password, salt) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", salt, iterations: PBKDF2_ITERATIONS }, key, 256
-  );
-  return new Uint8Array(bits);
-}
-
-async function sha256(text) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return toB64(new Uint8Array(d));
-}
-
-function timingSafeEqual(a, b) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff === 0;
-}
-
-function randomBytes(n) { return crypto.getRandomValues(new Uint8Array(n)); }
-function toB64(bytes) { let s = ""; bytes.forEach((b) => (s += String.fromCharCode(b))); return btoa(s); }
-function fromB64(str) { return Uint8Array.from(atob(str), (c) => c.charCodeAt(0)); }
-function toB64Url(bytes) { return toB64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-
-/* ---------------- helpers ---------------- */
-
-function json(data, status = 200, headers = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
-  });
-}
-
-async function readJson(request) {
-  try {
-    const b = await request.json();
-    return b && typeof b === "object" ? b : null;
-  } catch {
-    return null;
-  }
-}
-
-function clean(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
-function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
-function nowSec() { return Math.floor(Date.now() / 1000); }
-
-function getCookie(request, name) {
-  const header = request.headers.get("Cookie") || "";
-  for (const part of header.split(";")) {
-    const [k, ...v] = part.trim().split("=");
-    if (k === name) return v.join("=");
-  }
-  return null;
-}

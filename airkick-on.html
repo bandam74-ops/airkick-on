@@ -17,7 +17,7 @@
 <body data-page="on" data-title-key="meta.title.on">
 
 <main>
-  <section class="page-hero">
+  <section class="page-hero page-hero--compact">
     <div class="container">
       <p class="eyebrow reveal" data-i18n="on.eyebrow"></p>
       <h1 class="page-hero__title reveal" data-delay="1">Airkick<br>On</h1>
@@ -25,17 +25,88 @@
     </div>
   </section>
 
-  <!-- Detailed sections will be added here -->
-  <section class="section">
+  <!-- Logged out -->
+  <section class="section" id="onGate" hidden>
     <div class="container">
-      <div class="placeholder reveal">
-        <span class="placeholder__tag" data-i18n="placeholder.tag"></span>
-        <p data-i18n="placeholder.text"></p>
+      <div class="gate">
+        <span class="gate__icon" aria-hidden="true"></span>
+        <h2 class="gate__title" data-i18n="on.gate.title"></h2>
+        <p class="gate__text" data-i18n="on.gate.text"></p>
+        <div class="gate__actions">
+          <a class="btn btn--primary btn--lg" href="login.html" data-i18n="util.login"></a>
+          <a class="btn btn--ghost btn--lg" href="join.html" data-i18n="util.join"></a>
+        </div>
       </div>
     </div>
   </section>
+
+  <!-- Members -->
+  <div id="onMember" hidden>
+    <section class="section section--tight">
+      <div class="container">
+        <div class="member-bar">
+          <div>
+            <p class="member-bar__hello"><strong data-me="name"></strong><span data-i18n="on.hello"></span></p>
+            <p class="member-bar__grade"><span data-i18n="on.grade"></span> <span class="grade-badge" id="myGrade"></span></p>
+          </div>
+          <a class="btn btn--ghost" href="mypage.html" data-i18n="util.mypage"></a>
+        </div>
+
+        <div class="hub">
+          <article class="hub-card hub-card--site">
+            <p class="eyebrow" data-i18n="on.site.eyebrow"></p>
+            <h2 class="hub-card__title" data-i18n="on.site.title"></h2>
+            <div id="siteNone" hidden>
+              <p class="hub-card__text" data-i18n="on.site.none"></p>
+              <a class="btn btn--primary btn--lg" href="site-edit.html" data-i18n="on.site.create"></a>
+            </div>
+            <div id="siteHas" hidden>
+              <p class="site-url"><a id="siteLink" href="#" target="_blank" rel="noopener"></a><span class="pill" id="siteState"></span></p>
+              <p class="hub-card__text" id="siteInquiries" hidden></p>
+              <div class="hub-card__actions">
+                <a class="btn btn--primary" href="site-edit.html" data-i18n="on.site.edit"></a>
+                <a class="btn btn--ghost" id="siteView" href="#" target="_blank" rel="noopener" data-i18n="on.site.view"></a>
+                <a class="btn btn--ghost" href="site-edit.html#inquiries" data-i18n="on.site.inquiries"></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="hub-card">
+            <p class="eyebrow" data-i18n="on.services.eyebrow"></p>
+            <h2 class="hub-card__title" data-i18n="on.services.title"></h2>
+            <ul class="tiers">
+              <li class="tier" data-tier="premium">
+                <span class="grade-badge grade-badge--premium" data-i18n="grade.premium"></span>
+                <p data-i18n="on.services.premium"></p>
+              </li>
+              <li class="tier" data-tier="ambassador">
+                <span class="grade-badge grade-badge--ambassador" data-i18n="grade.ambassador"></span>
+                <p data-i18n="on.services.ambassador"></p>
+              </li>
+            </ul>
+            <p class="hub-card__note" data-i18n="on.services.soon"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <p class="eyebrow" data-i18n="videos.member.eyebrow"></p>
+            <h2 class="section__title" data-i18n="videos.member.title"></h2>
+          </div>
+          <p class="section__desc" data-i18n="videos.member.desc"></p>
+        </div>
+        <div class="videos" id="memberVideos" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
 </main>
 
 <script src="js/main.js"></script>
+<script src="js/videos.js"></script>
+<script src="js/airkick-on.js"></script>
 </body>
 </html>

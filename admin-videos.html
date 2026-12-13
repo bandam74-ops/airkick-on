@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIRKICK ON</title>
+  <meta name="description" content="AIRKICK ON — Global Taekwondo Education Platform">
+  <meta name="theme-color" content="#05070c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n/languages.js"></script>
+  <script src="js/i18n/ko.js"></script>
+  <script src="js/i18n/en.js"></script>
+</head>
+<body data-page="admin" data-title-key="meta.title.adminVideos">
+
+<main class="admin">
+  <div class="container">
+    <header class="admin__head">
+      <div>
+        <p class="eyebrow" data-i18n="admin.eyebrow"></p>
+        <h1 class="admin__title" data-i18n="admin.videos.title"></h1>
+      </div>
+      <nav class="tabs">
+        <a class="tab" href="admin.html" data-i18n="admin.tab.members"></a>
+        <a class="tab is-active" href="admin-videos.html" data-i18n="admin.tab.videos"></a>
+      </nav>
+    </header>
+
+    <p class="notice notice--error" id="adminForbidden" data-i18n="admin.forbidden" hidden></p>
+
+    <div id="adminApp" hidden>
+      <form class="video-form" id="videoForm" novalidate>
+        <h2 class="ed-section__title" id="videoFormTitle" data-i18n="admin.videos.add"></h2>
+        <div class="video-form__grid">
+          <label class="field"><span data-i18n="admin.videos.youtube"></span>
+            <input name="youtube" required inputmode="url" placeholder="https://youtu.be/..." autocomplete="off"></label>
+          <label class="field"><span data-i18n="admin.videos.vtitle"></span>
+            <input name="title" required maxlength="120"></label>
+          <label class="field video-form__wide"><span data-i18n="admin.videos.desc"></span>
+            <input name="description" maxlength="1000"></label>
+          <fieldset class="field video-form__wide">
+            <legend data-i18n="admin.videos.access"></legend>
+            <div class="seg seg--3">
+              <label><input type="radio" name="access" value="public" checked><span data-i18n="admin.videos.access.public"></span></label>
+              <label><input type="radio" name="access" value="premium"><span data-i18n="admin.videos.access.premium"></span></label>
+              <label><input type="radio" name="access" value="ambassador"><span data-i18n="admin.videos.access.ambassador"></span></label>
+            </div>
+            <small class="hint" id="accessHint" data-i18n="admin.videos.hint.public"></small>
+          </fieldset>
+          <label class="field"><span data-i18n="admin.videos.sort"></span>
+            <input name="sort" type="number" value="0" step="1"></label>
+        </div>
+        <div class="video-form__actions">
+          <button type="submit" class="btn btn--primary" id="videoSave" data-i18n="admin.videos.save"></button>
+          <button type="button" class="btn btn--ghost" id="videoCancel" hidden data-i18n="admin.videos.cancel"></button>
+          <p class="savebar__msg" id="videoMsg" role="status"></p>
+        </div>
+      </form>
+
+      <div class="video-groups" id="videoGroups"></div>
+    </div>
+  </div>
+</main>
+
+<script src="js/main.js"></script>
+<script src="js/admin-videos.js"></script>
+</body>
+</html>

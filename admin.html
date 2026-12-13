@@ -23,8 +23,14 @@
         <p class="eyebrow" data-i18n="admin.eyebrow"></p>
         <h1 class="admin__title" data-i18n="admin.title"></h1>
       </div>
-      <a class="btn btn--ghost" id="exportCsv" href="/api/admin/users.csv" data-i18n="admin.export"></a>
+      <nav class="tabs">
+        <a class="tab is-active" href="admin.html" data-i18n="admin.tab.members"></a>
+        <a class="tab" href="admin-videos.html" data-i18n="admin.tab.videos"></a>
+      </nav>
     </header>
+    <div class="admin__tools">
+      <a class="btn btn--ghost" id="exportCsv" href="/api/admin/users.csv" data-i18n="admin.export"></a>
+    </div>
 
     <p class="notice notice--error" id="adminForbidden" data-i18n="admin.forbidden" hidden></p>
 
@@ -34,6 +40,7 @@
         <button type="button" class="stat" data-filter="type=dojang"><span data-i18n="admin.stat.dojang"></span><strong data-stat="dojang">–</strong></button>
         <button type="button" class="stat" data-filter="type=master"><span data-i18n="admin.stat.master"></span><strong data-stat="master">–</strong></button>
         <button type="button" class="stat stat--warn" data-filter="status=pending"><span data-i18n="admin.stat.pending"></span><strong data-stat="pending">–</strong></button>
+        <button type="button" class="stat stat--amb" data-filter="grade=ambassador"><span data-i18n="admin.stat.ambassador"></span><strong data-stat="ambassador">–</strong></button>
         <button type="button" class="stat" data-filter="status=suspended"><span data-i18n="admin.stat.suspended"></span><strong data-stat="suspended">–</strong></button>
         <div class="stat stat--static"><span data-i18n="admin.stat.recent"></span><strong data-stat="recent">–</strong></div>
       </section>
@@ -41,12 +48,17 @@
       <form class="filters" id="filters" role="search">
         <input type="search" name="q" class="filters__search" data-i18n-attr="placeholder:admin.search.ph;aria-label:admin.search.ph">
         <select name="type" data-i18n-attr="aria-label:admin.filter.type">
-          <option value="" data-i18n="admin.filter.all"></option>
+          <option value="" data-i18n="admin.filter.allTypes"></option>
           <option value="dojang" data-i18n="join.dojang.title"></option>
           <option value="master" data-i18n="join.master.title"></option>
         </select>
+        <select name="grade" data-i18n-attr="aria-label:admin.filter.grade">
+          <option value="" data-i18n="admin.filter.allGrades"></option>
+          <option value="premium" data-i18n="grade.premium"></option>
+          <option value="ambassador" data-i18n="grade.ambassador"></option>
+        </select>
         <select name="status" data-i18n-attr="aria-label:admin.filter.status">
-          <option value="" data-i18n="admin.filter.all"></option>
+          <option value="" data-i18n="admin.filter.allStatus"></option>
           <option value="active" data-i18n="admin.status.active"></option>
           <option value="pending" data-i18n="admin.status.pending"></option>
           <option value="suspended" data-i18n="admin.status.suspended"></option>
@@ -63,6 +75,7 @@
               <th data-i18n="admin.col.type"></th>
               <th data-i18n="admin.col.org"></th>
               <th data-i18n="admin.col.status"></th>
+              <th data-i18n="admin.col.grade"></th>
               <th data-i18n="admin.col.role"></th>
               <th data-i18n="admin.col.joined"></th>
               <th data-i18n="admin.col.lastlogin"></th>

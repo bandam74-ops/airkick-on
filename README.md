@@ -21,6 +21,11 @@ Schema: `worker/schema.sql` creates a fresh database. Changes to an existing dat
 `worker/migrations/` and are run once with
 `npx wrangler d1 execute airkick-on-db --remote --file=worker/migrations/<file>.sql`.
 
+## Storage
+- D1 `airkick-on-db`: users, sessions, sites, images, inquiries, videos
+- KV `IMAGES`: uploaded photos, served at `/img/<key>` (browser resizes before upload)
+- Member-only videos are unlisted YouTube videos; their IDs are sent only to members whose grade allows them.
+
 ## Admins
 - Owner admins come from the `ADMIN_EMAILS` secret (comma-separated, never committed):
   `npx wrangler secret put ADMIN_EMAILS`. They must sign up on the site with that email.
@@ -35,7 +40,15 @@ Schema: `worker/schema.sql` creates a fresh database. Changes to an existing dat
 - `join.html` — 회원가입 안내 (회원 도장 / 파견사범)
 - `signup.html` — 회원가입 신청서
 - `mypage.html` — 내 정보 (로그인 필요)
-- `admin.html` + `js/admin.js` — 회원 관리 (관리자 전용)
+- `admin.html` + `js/admin.js` — 회원 관리 (승인, 등급: 프리미엄/엠버서더, 관리자 전용)
+- `admin-videos.html` + `js/admin-videos.js` — 영상 관리 (전체공개 / 프리미엄 이상 / 엠버서더)
+- `contents.html` — 2페이지: 전체공개 유튜브 영상 (로그인 불필요)
+- `airkick-on.html` + `js/airkick-on.js` — 3페이지: 회원 전용 (내 홈페이지, 등급별 영상)
+- `site-edit.html` + `js/site-edit.js` — 회원 도장 홈페이지 편집기, 상담 신청함
+- `dojang.html` + `js/dojang.js` + `css/dojang.css` — 회원 도장 공개 홈페이지 (`/d/<주소>`)
+- `js/videos.js` — 유튜브 영상 카드 (클릭 시 플레이어 로드)
+- `worker/site.js` — 홈페이지 저장, 사진 업로드(KV), `/d/*` 렌더링, 상담 신청
+- `worker/videos.js` — 영상 목록(등급별 잠금), 관리자 영상 API
 - `worker/index.js` — Cloudflare Worker: serves the site + membership API (`/api/auth/*`, `/api/admin/*`)
 - `worker/schema.sql` — D1 database schema (users, sessions, login_attempts)
 - `wrangler.jsonc` — Cloudflare config
