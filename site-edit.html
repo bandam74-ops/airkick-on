@@ -31,6 +31,7 @@
 
     <!-- ============ EDIT ============ -->
     <form id="siteForm" class="editor__form" data-panel="edit" novalidate>
+      <p class="ed-note" data-i18n="edit.template"></p>
       <section class="ed-section">
         <h2 class="ed-section__title" data-i18n="edit.basic"></h2>
         <label class="field"><span data-i18n="edit.name"></span>
@@ -42,6 +43,12 @@
           </div>
           <small class="hint" id="slugHint" data-i18n="edit.slug.hint"></small>
         </label>
+        <div class="row-2">
+          <label class="field"><span data-i18n="edit.shortName"></span>
+            <input data-field="shortName" maxlength="20" data-i18n-attr="placeholder:edit.shortName.ph"></label>
+          <label class="field"><span data-i18n="edit.brandColor"></span>
+            <input type="color" data-field="brandColor" class="color-input"></label>
+        </div>
         <label class="field"><span data-i18n="edit.tagline"></span>
           <input data-field="tagline" maxlength="120" data-i18n-attr="placeholder:edit.tagline.ph"></label>
         <label class="switch"><input type="checkbox" id="published"><span class="switch__ui"></span>
@@ -60,8 +67,16 @@
         <h2 class="ed-section__title" data-i18n="edit.about"></h2>
         <label class="field"><span data-i18n="edit.description"></span>
           <textarea data-field="description" rows="7" maxlength="5000" data-i18n-attr="placeholder:edit.description.ph"></textarea></label>
+        <label class="field"><span data-i18n="edit.video"></span>
+          <input data-field="video" maxlength="300" inputmode="url" data-i18n-attr="placeholder:edit.video.ph"></label>
         <div class="field"><span><span data-i18n="edit.interior"></span> <small class="hint-inline" data-i18n="edit.interior.limit"></small></span>
           <div class="img-list" data-imgs="interior" data-limit="12"></div></div>
+      </section>
+
+      <section class="ed-section">
+        <h2 class="ed-section__title" data-i18n="edit.programs"></h2>
+        <div class="rows rows--2" id="programs" data-cols="title,desc"></div>
+        <button type="button" class="btn btn--ghost" data-add-row="programs" data-i18n="edit.row.add"></button>
       </section>
 
       <section class="ed-section">
@@ -75,6 +90,8 @@
             </div>
             <label class="field"><span data-i18n="edit.owner.greeting"></span>
               <textarea data-field="owner.greeting" rows="6" maxlength="3000" data-i18n-attr="placeholder:edit.owner.greeting.ph"></textarea></label>
+            <label class="field"><span data-i18n="edit.owner.career"></span>
+              <textarea data-field="owner.career" rows="4" maxlength="2000" data-i18n-attr="placeholder:edit.owner.career.ph"></textarea></label>
           </div>
         </div>
       </section>

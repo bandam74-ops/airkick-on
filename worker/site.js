@@ -2,6 +2,7 @@
  * Member dojang homepages (/d/<slug>), image uploads and consultation inquiries.
  */
 import { json, readJson, clean, nowSec, toB64Url, randomBytes } from "./lib.js";
+import { parseYouTubeId } from "./videos.js";
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const MAX_IMAGES_PER_USER = 150;
@@ -37,13 +38,23 @@ function sanitizeSite(input, ownedKeys) {
   };
   const c = d.contact || {};
   const s = d.sns || {};
+  const owner = person(d.owner) || { name: "", title: "", photo: null, greeting: "" };
+  owner.career = str(d.owner && d.owner.career, 2000);
   return {
     name: str(d.name, 60),
+    shortName: str(d.shortName, 20),
+    brandColor: /^#[0-9a-f]{6}$/i.test(String(d.brandColor || "")) ? String(d.brandColor).toLowerCase() : "",
+    video: parseYouTubeId(clean(d.video, 300)) || "",
+    programs: list(d.programs, 8, (r) => {
+      if (!r || typeof r !== "object") return null;
+      const o = { title: str(r.title, 40), desc: str(r.desc, 200) };
+      return o.title ? o : null;
+    }),
     tagline: str(d.tagline, 120),
     description: str(d.description, 5000),
     logo: img(d.logo),
     hero: img(d.hero),
-    owner: person(d.owner) || { name: "", title: "", photo: null, greeting: "" },
+    owner,
     instructors: list(d.instructors, 12, person),
     interior: list(d.interior, 12, img),
     gallery: list(d.gallery, 40, img),
@@ -199,16 +210,16 @@ async function loadPublicSite(env, slug, viewer) {
   if (!row) return null;
   const isOwner = viewer && viewer.id === row.user_id;
   if (!isOwner && (!row.published || row.status !== "active")) return null;
-  return { slug: row.slug, published: !!row.published, preview: isOwner && !row.published, data: JSON.parse(row.data) };
+  return { slug: row.slug, published: !!row.published, preview: isOwner && !row.published, isOwner: !!isOwner, data: JSON.parse(row.data) };
 }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-/** Serve dojang.html with the site's data and meta tags embedded (good for link previews) */
+/** Serve the dojang homepage template (site/index.html) with the site's data and meta tags embedded (good for link previews) */
 export async function serveDojangPage(request, env, url, viewer) {
   const slug = normalizeSlug(decodeURIComponent(url.pathname.split("/")[2] || ""));
   const site = slugError(slug) ? null : await loadPublicSite(env, slug, viewer);
-  const tpl = await env.ASSETS.fetch(new Request(new URL("/dojang", url.origin)));
+  const tpl = await env.ASSETS.fetch(new Request(new URL("/site/", url.origin)));
   const payload = JSON.stringify(site).replace(/</g, "\\u003c");
   const title = site ? `${site.data.name} | AIRKICK ON` : "AIRKICK ON";
   const desc = site ? (site.data.tagline || site.data.description || "").slice(0, 160) : "";

@@ -620,6 +620,9 @@ button.video__thumb:hover img { transform: scale(1.04); opacity: .85; }
 .rows { display: flex; flex-direction: column; gap: 6px; }
 .rows__head, .rows__row { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)) 30px; gap: 6px; align-items: center; }
 #fees .rows__head, #fees .rows__row { --cols: 3; }
+#programs .rows__head, #programs .rows__row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 30px; }
+.ed-note { margin: 0 0 18px; padding: 14px 16px; border: 1px solid rgba(47,107,255,.45); background: rgba(47,107,255,.1); font-size: 14px; line-height: 1.6; color: var(--gray-1); }
+.color-input { width: 72px; height: 44px; padding: 2px; background: var(--black); border: 1px solid rgba(255,255,255,.2); cursor: pointer; }
 .rows__head span { font-size: 12px; color: var(--gray-2); }
 .rows__row input { height: 40px; padding: 0 10px; font: inherit; font-size: 14px; color: var(--white); background: var(--black); border: 1px solid rgba(255,255,255,.2); min-width: 0; }
 .rows__row input:focus { outline: none; border-color: var(--blue-bright); }

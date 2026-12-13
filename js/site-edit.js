@@ -12,8 +12,9 @@
 
   function emptyData() {
     return {
-      name: "", tagline: "", description: "", logo: null, hero: null,
-      owner: { name: "", title: "", photo: null, greeting: "" },
+      name: "", shortName: "", brandColor: "", video: "", tagline: "", description: "", logo: null, hero: null,
+      owner: { name: "", title: "", photo: null, greeting: "", career: "" },
+      programs: [],
       instructors: [], interior: [], gallery: [], schedule: [], fees: [],
       contact: { address: "", addressDetail: "", phone: "", hours: "" },
       sns: { instagram: "", youtube: "", facebook: "", blog: "", kakao: "", website: "" },
@@ -224,7 +225,7 @@
     list.forEach(function (r, i) {
       var row = el("div", "rows__row");
       cols.forEach(function (c) {
-        var inp = el("input"); inp.value = r[c] || ""; inp.maxLength = c === "note" || c === "target" ? 100 : 40;
+        var inp = el("input"); inp.value = r[c] || ""; inp.maxLength = c === "desc" ? 200 : c === "note" || c === "target" ? 100 : 40;
         inp.placeholder = t("edit." + id + "." + c + ".ph");
         inp.setAttribute("aria-label", t("edit." + id + "." + c));
         inp.addEventListener("input", function () { r[c] = inp.value; touch(); });
@@ -242,11 +243,14 @@
   function renderAll() {
     form.querySelectorAll("[data-field]").forEach(function (inp) {
       var v = getPath(data, inp.getAttribute("data-field"));
-      if (inp.type === "checkbox") inp.checked = v !== false; else inp.value = v || "";
+      if (inp.type === "checkbox") inp.checked = v !== false;
+      else if (inp.type === "color") inp.value = v || "#1e6bff";
+      else inp.value = v || "";
     });
     form.querySelectorAll("[data-img]").forEach(function (b) { if (!b.closest("#instructors")) renderImg(b); });
     form.querySelectorAll("[data-imgs]").forEach(renderImgList);
     renderInstructors();
+    renderRows("programs");
     renderRows("schedule");
     renderRows("fees");
     document.getElementById("slugPrefix").textContent = location.host + "/d/";
@@ -266,7 +270,7 @@
   document.querySelectorAll("[data-add-row]").forEach(function (b) {
     b.addEventListener("click", function () {
       var id = b.getAttribute("data-add-row");
-      if (data[id].length >= (id === "fees" ? 20 : 30)) return;
+      if (data[id].length >= ({ fees: 20, programs: 8 }[id] || 30)) return;
       data[id].push({}); touch(); renderRows(id);
       var rows = document.getElementById(id).querySelectorAll(".rows__row input");
       if (rows.length) rows[rows.length - document.getElementById(id).getAttribute("data-cols").split(",").length].focus();
