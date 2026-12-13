@@ -322,3 +322,68 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* Hide untranslated keys until the dictionary is applied */
 html:not(.i18n-ready) [data-i18n] { visibility: hidden; }
+
+/* ---------- Login ---------- */
+.util .btn[aria-current="page"] { border-color: var(--blue-bright); }
+.auth {
+  min-height: 100vh; min-height: 100svh;
+  padding: calc(var(--header-h) + clamp(48px, 8vw, 120px)) 0 clamp(64px, 8vw, 120px);
+  background:
+    radial-gradient(50% 70% at 85% 10%, rgba(30,107,255,.28), transparent 60%),
+    linear-gradient(180deg, var(--navy) 0%, var(--black) 100%);
+}
+.auth__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: clamp(40px, 6vw, 96px); align-items: start; }
+.auth__title {
+  margin: 20px 0 0; font-family: var(--font-display); font-weight: 900; font-stretch: 115%;
+  font-size: clamp(44px, 7vw, 104px); line-height: .95; letter-spacing: -0.03em;
+}
+.auth__desc { margin: 24px 0 0; max-width: 480px; color: var(--gray-1); font-size: clamp(15px, 1.25vw, 18px); line-height: 1.75; word-break: keep-all; }
+.auth__card {
+  display: flex; flex-direction: column; gap: 20px; padding: clamp(24px, 4vw, 40px);
+  background: rgba(10, 15, 28, .8); border: 1px solid var(--line);
+}
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field span { font-size: 14px; font-weight: 700; color: var(--gray-1); }
+.field input {
+  height: 52px; padding: 0 16px; width: 100%;
+  font: inherit; font-size: 16px; color: var(--white);
+  background: var(--black); border: 1px solid rgba(255,255,255,.2); border-radius: 0;
+  transition: border-color .2s;
+}
+.field input::placeholder { color: var(--gray-3); }
+.field input:focus { outline: none; border-color: var(--blue-bright); }
+.auth__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.check { display: inline-flex; align-items: center; gap: 8px; color: var(--gray-1); cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--blue); }
+.auth__link { color: var(--gray-2); text-decoration: underline; text-underline-offset: 3px; }
+.auth__link:hover { color: var(--white); }
+.auth__submit { width: 100%; font-size: 16px; letter-spacing: .06em; }
+.auth__alt { margin: 0; font-size: 14px; color: var(--gray-2); text-align: center; }
+.auth__alt a { color: var(--blue-bright); font-weight: 700; margin-left: 6px; }
+.auth__alt a:hover { text-decoration: underline; }
+.notice {
+  margin: 0; padding: 14px 16px; font-size: 14px; line-height: 1.6; word-break: keep-all;
+  color: var(--gray-1); background: rgba(30,107,255,.12); border-left: 3px solid var(--blue);
+}
+@media (max-width: 900px) { .auth__inner { grid-template-columns: 1fr; } }
+
+/* ---------- Join ---------- */
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.plan {
+  display: flex; flex-direction: column; gap: 16px; padding: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--line); background: rgba(16, 37, 82, .25);
+  transition: border-color .3s var(--ease);
+}
+.plan:hover { border-color: rgba(61,139,255,.6); }
+.plan__tag { font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: .24em; color: var(--blue-bright); }
+.plan__title { margin: 0; font-size: clamp(30px, 3.4vw, 44px); font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; }
+.plan__who { margin: 0; color: var(--gray-1); font-size: 16px; font-weight: 500; word-break: keep-all; }
+.plan__list { list-style: none; margin: 8px 0 16px; padding: 0; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.plan__list li { position: relative; padding-left: 28px; color: var(--gray-2); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.plan__list li::before {
+  content: ""; position: absolute; left: 2px; top: 6px; width: 12px; height: 7px;
+  border-left: 2px solid var(--blue-bright); border-bottom: 2px solid var(--blue-bright); transform: rotate(-45deg);
+}
+.plan .btn { align-self: flex-start; font-size: 15px; letter-spacing: .06em; }
+.plans__alt { margin-top: 40px; }
+@media (max-width: 768px) { .plans { grid-template-columns: 1fr; } .plan .btn { align-self: stretch; } }

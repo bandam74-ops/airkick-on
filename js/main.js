@@ -83,8 +83,8 @@
               ICON_GLOBE + '<span class="lang__current"></span></button>' +
             '<ul class="lang__menu" role="menu">' + langOptions() + "</ul>" +
           "</div>" +
-          '<a class="btn btn--ghost" href="#login" data-i18n="util.login"></a>' +
-          '<a class="btn btn--primary" href="#join" data-i18n="util.join"></a>' +
+          '<a class="btn btn--ghost" href="login.html"' + (page === "login" ? ' aria-current="page"' : "") + ' data-i18n="util.login"></a>' +
+          '<a class="btn btn--primary" href="join.html"' + (page === "join" ? ' aria-current="page"' : "") + ' data-i18n="util.join"></a>' +
           '<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="drawer" data-i18n-attr="aria-label:nav.menu"><span></span><span></span><span></span></button>' +
         "</div>" +
       "</div>";
@@ -100,8 +100,8 @@
         }).join("") +
       "</ul>" +
       '<div class="drawer__actions">' +
-        '<a class="btn btn--ghost" href="#login" data-i18n="util.login"></a>' +
-        '<a class="btn btn--primary" href="#join" data-i18n="util.join"></a>' +
+        '<a class="btn btn--ghost" href="login.html"' + (page === "login" ? ' aria-current="page"' : "") + ' data-i18n="util.login"></a>' +
+        '<a class="btn btn--primary" href="join.html"' + (page === "join" ? ' aria-current="page"' : "") + ' data-i18n="util.join"></a>' +
       "</div>" +
       '<div class="drawer__langs" role="radiogroup">' +
         LANGS.map(function (l) {
@@ -254,11 +254,38 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
+  /* Login / join actions: membership system is not live yet, so show a notice.
+     Nothing typed into the form is sent or stored. */
+  function bindNotices() {
+    var show = function (scope, key) {
+      var box = scope.querySelector(".notice");
+      if (!box) return;
+      box.setAttribute("data-i18n", key);
+      box.textContent = t(key);
+      box.hidden = false;
+    };
+    document.querySelectorAll("form[data-notice]").forEach(function (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pw = form.querySelector('input[type="password"]');
+        if (pw) pw.value = "";
+        show(form, form.getAttribute("data-notice"));
+      });
+    });
+    document.querySelectorAll("a[data-notice], button[data-notice]").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        e.preventDefault();
+        show(el.closest("form, .plan") || document, el.getAttribute("data-notice"));
+      });
+    });
+  }
+
   /* ---------------- boot ---------------- */
   renderHeader();
   renderFooter();
   bindHeader();
   bindHero();
+  bindNotices();
   var lang = initialLang();
   Promise.all([loadDict(DEFAULT_LANG), loadDict(lang)]).then(function () {
     applyLang(lang);

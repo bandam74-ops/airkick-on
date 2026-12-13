@@ -12,6 +12,8 @@ Then open http://localhost:3000 (or :8000).
 - `index.html` — ABOUT AIRKICK (에어킥 소개)
 - `contents.html` — CONTENTS (교육 콘텐츠)
 - `airkick-on.html` — AIRKICK ON (에어킥 온)
+- `login.html` — 로그인 (UI only; membership backend not connected yet)
+- `join.html` — 회원가입 안내 (회원 도장 / 파견사범)
 - `js/main.js` — shared header/footer, language switching, hero video, scroll reveal
 - `js/i18n/` — translations. Add a language: copy `en.js`, translate, register it in `languages.js`.
 - `css/style.css` — design tokens (black / white / deep navy / electric blue) and all styles

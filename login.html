@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIRKICK ON</title>
+  <meta name="description" content="AIRKICK ON — Global Taekwondo Education Platform">
+  <meta name="theme-color" content="#05070c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/i18n/languages.js"></script>
+  <script src="js/i18n/ko.js"></script>
+  <script src="js/i18n/en.js"></script>
+</head>
+<body data-page="login" data-title-key="meta.title.login">
+
+<main class="auth">
+  <div class="container auth__inner">
+    <div class="auth__intro">
+      <p class="eyebrow reveal" data-i18n="login.eyebrow"></p>
+      <h1 class="auth__title reveal" data-delay="1" data-i18n="login.title"></h1>
+      <p class="auth__desc reveal" data-delay="2" data-i18n="login.desc"></p>
+    </div>
+
+    <form class="auth__card reveal" data-delay="2" data-notice="login.notice" novalidate>
+      <label class="field">
+        <span data-i18n="login.email"></span>
+        <input type="email" name="email" autocomplete="username" data-i18n-attr="placeholder:login.email.ph">
+      </label>
+      <label class="field">
+        <span data-i18n="login.password"></span>
+        <input type="password" name="password" autocomplete="current-password" data-i18n-attr="placeholder:login.password.ph">
+      </label>
+      <div class="auth__row">
+        <label class="check"><input type="checkbox" name="remember"><span data-i18n="login.remember"></span></label>
+        <a href="#" class="auth__link" data-notice="login.notice" data-i18n="login.forgot"></a>
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg auth__submit" data-i18n="login.submit"></button>
+      <p class="notice" role="status" hidden></p>
+      <p class="auth__alt"><span data-i18n="login.nomember"></span> <a href="join.html" data-i18n="login.tojoin"></a></p>
+    </form>
+  </div>
+</main>
+
+<script src="js/main.js"></script>
+</body>
+</html>
