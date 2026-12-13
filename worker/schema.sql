@@ -5,7 +5,6 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT    NOT NULL,
   password_salt TEXT    NOT NULL,
   name          TEXT    NOT NULL,
-  member_type   TEXT    NOT NULL CHECK (member_type IN ('dojang', 'master')),
   org_name      TEXT    NOT NULL DEFAULT '',
   country       TEXT    NOT NULL DEFAULT '',
   status        TEXT    NOT NULL DEFAULT 'active',  -- active | pending | suspended

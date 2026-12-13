@@ -112,9 +112,6 @@
       who.appendChild(el("span", "muted", u.email));
       cell(tr, t("admin.col.name"), who);
 
-      var typeOpts = [["dojang", "join.dojang.title"], ["master", "join.master.title"]];
-      cell(tr, t("admin.col.type"), locked ? t(u.memberType === "master" ? "join.master.title" : "join.dojang.title")
-        : select("memberType", typeOpts, u.memberType, t("admin.col.type")));
 
       var org = el("div", "who");
       org.appendChild(el("span", null, u.orgName));

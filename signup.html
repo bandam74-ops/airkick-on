@@ -25,19 +25,12 @@
     </div>
 
     <form class="auth__card reveal" data-delay="2" data-auth="signup" novalidate>
-      <fieldset class="field">
-        <legend data-i18n="signup.type"></legend>
-        <div class="seg">
-          <label><input type="radio" name="memberType" value="dojang" checked><span data-i18n="join.dojang.title"></span></label>
-          <label><input type="radio" name="memberType" value="master"><span data-i18n="join.master.title"></span></label>
-        </div>
-      </fieldset>
       <label class="field">
         <span data-i18n="signup.name"></span>
         <input type="text" name="name" autocomplete="name" required maxlength="60" data-i18n-attr="placeholder:signup.name.ph">
       </label>
       <label class="field">
-        <span data-i18n="signup.org" data-org-label></span>
+        <span data-i18n="signup.org"></span>
         <input type="text" name="orgName" autocomplete="organization" required maxlength="100" data-i18n-attr="placeholder:signup.org.ph">
       </label>
       <label class="field">

@@ -304,15 +304,12 @@
     });
     document.querySelectorAll("[data-admin-only]").forEach(function (el) { el.hidden = !(me && me.isAdmin); });
     if (page === "mypage" && me) {
-      var typeKey = me.memberType === "master" ? "join.master.title" : "join.dojang.title";
       document.querySelectorAll("[data-me]").forEach(function (el) {
         var f = el.getAttribute("data-me");
-        if (f === "memberTypeLabel") { el.setAttribute("data-i18n", typeKey); el.textContent = t(typeKey); }
+        if (f === "grade") { var gk = "grade." + (me.grade || "premium"); el.setAttribute("data-i18n", gk); el.textContent = t(gk); }
         else if (f === "createdAt") el.textContent = (me.createdAt || "").slice(0, 10);
         else el.textContent = me[f] || "";
       });
-      var hello = document.querySelector('[data-i18n^="mypage.hello"]');
-      if (hello) { var hk = me.memberType === "master" ? "mypage.hello.master" : "mypage.hello"; hello.setAttribute("data-i18n", hk); hello.textContent = t(hk); }
     }
     applyLang(currentLang);
   }
@@ -358,20 +355,6 @@
       var mode = form.getAttribute("data-auth");
       var submit = form.querySelector('[type="submit"]');
 
-      if (mode === "signup") {
-        var type = new URLSearchParams(location.search).get("type");
-        var radio = type && form.querySelector('input[name="memberType"][value="' + type + '"]');
-        if (radio) radio.checked = true;
-        var syncOrg = function () {
-          var v = form.querySelector('input[name="memberType"]:checked').value;
-          var lbl = form.querySelector("[data-org-label]");
-          lbl.setAttribute("data-i18n", "signup.org." + v);
-          lbl.textContent = t("signup.org." + v);
-        };
-        form.querySelectorAll('input[name="memberType"]').forEach(function (r) { r.addEventListener("change", syncOrg); });
-        syncOrg();
-      }
-
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         var d = {};
@@ -384,7 +367,7 @@
           if (!d.name || !d.orgName || !d.country || !d.email || !form.password.value) return showNotice(form, "err.required", true);
           if (form.password.value.length < 8) return showNotice(form, "err.weak_password", true);
           if (form.password.value !== form.password2.value) return showNotice(form, "err.password_mismatch", true);
-          body = { memberType: d.memberType, name: d.name, orgName: d.orgName, country: d.country, email: d.email, password: form.password.value };
+          body = { name: d.name, orgName: d.orgName, country: d.country, email: d.email, password: form.password.value };
         }
         submit.disabled = true;
         showNotice(form, "auth.loading");

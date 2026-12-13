@@ -37,8 +37,7 @@
     <div id="adminApp" hidden>
       <section class="stats" aria-label="Summary">
         <button type="button" class="stat" data-filter=""><span data-i18n="admin.stat.total"></span><strong data-stat="total">–</strong></button>
-        <button type="button" class="stat" data-filter="type=dojang"><span data-i18n="admin.stat.dojang"></span><strong data-stat="dojang">–</strong></button>
-        <button type="button" class="stat" data-filter="type=master"><span data-i18n="admin.stat.master"></span><strong data-stat="master">–</strong></button>
+        <button type="button" class="stat" data-filter="grade=premium"><span data-i18n="grade.premium"></span><strong data-stat="premium">–</strong></button>
         <button type="button" class="stat stat--warn" data-filter="status=pending"><span data-i18n="admin.stat.pending"></span><strong data-stat="pending">–</strong></button>
         <button type="button" class="stat stat--amb" data-filter="grade=ambassador"><span data-i18n="admin.stat.ambassador"></span><strong data-stat="ambassador">–</strong></button>
         <button type="button" class="stat" data-filter="status=suspended"><span data-i18n="admin.stat.suspended"></span><strong data-stat="suspended">–</strong></button>
@@ -47,11 +46,6 @@
 
       <form class="filters" id="filters" role="search">
         <input type="search" name="q" class="filters__search" data-i18n-attr="placeholder:admin.search.ph;aria-label:admin.search.ph">
-        <select name="type" data-i18n-attr="aria-label:admin.filter.type">
-          <option value="" data-i18n="admin.filter.allTypes"></option>
-          <option value="dojang" data-i18n="join.dojang.title"></option>
-          <option value="master" data-i18n="join.master.title"></option>
-        </select>
         <select name="grade" data-i18n-attr="aria-label:admin.filter.grade">
           <option value="" data-i18n="admin.filter.allGrades"></option>
           <option value="premium" data-i18n="grade.premium"></option>
@@ -72,7 +66,6 @@
           <thead>
             <tr>
               <th data-i18n="admin.col.name"></th>
-              <th data-i18n="admin.col.type"></th>
               <th data-i18n="admin.col.org"></th>
               <th data-i18n="admin.col.status"></th>
               <th data-i18n="admin.col.grade"></th>

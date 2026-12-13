@@ -2,7 +2,7 @@
  * AIRKICK ON — Cloudflare Worker
  * Serves the static site (via the ASSETS binding) and the membership API under /api.
  *
- *   POST /api/auth/signup   { email, password, name, memberType, orgName, country }
+ *   POST /api/auth/signup   { email, password, name, orgName, country }
  *   POST /api/auth/login    { email, password, remember }
  *   POST /api/auth/logout
  *   GET  /api/auth/me
@@ -17,7 +17,6 @@ const SESSION_SHORT = 60 * 60 * 24;        // 1 day  (no "keep me signed in")
 const SESSION_LONG = 60 * 60 * 24 * 30;    // 30 days
 const MAX_FAILED = 5;                      // failed logins per email…
 const FAIL_WINDOW = 15 * 60;               // …within 15 minutes
-const MEMBER_TYPES = ["dojang", "master"];
 
 export default {
   async fetch(request, env) {
@@ -87,14 +86,12 @@ async function signup(request, env) {
   const email = clean(body.email, 254).toLowerCase();
   const password = typeof body.password === "string" ? body.password : "";
   const name = clean(body.name, 60);
-  const memberType = clean(body.memberType, 20);
   const orgName = clean(body.orgName, 100);
   const country = clean(body.country, 60);
 
   if (!isEmail(email)) return json({ error: "invalid_email", field: "email" }, 400);
   if (password.length < 8 || password.length > 128) return json({ error: "weak_password", field: "password" }, 400);
   if (!name) return json({ error: "required", field: "name" }, 400);
-  if (!MEMBER_TYPES.includes(memberType)) return json({ error: "required", field: "memberType" }, 400);
   if (!orgName) return json({ error: "required", field: "orgName" }, 400);
   if (!country) return json({ error: "required", field: "country" }, 400);
 
@@ -108,9 +105,9 @@ async function signup(request, env) {
   const isOwner = adminEmails(env).includes(email);
   const status = isOwner ? "active" : "pending";
   const result = await env.DB.prepare(
-    `INSERT INTO users (email, password_hash, password_salt, name, member_type, org_name, country, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(email, toB64(hash), toB64(salt), name, memberType, orgName, country, status).run();
+    `INSERT INTO users (email, password_hash, password_salt, name, org_name, country, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  ).bind(email, toB64(hash), toB64(salt), name, orgName, country, status).run();
 
   const userId = result.meta.last_row_id;
   if (status === "pending") return json({ pending: true }, 201);
@@ -210,7 +207,7 @@ async function currentUser(request, env) {
   return user && user.status === "active" ? user : null;
 }
 
-const USER_COLUMNS = "id, email, name, member_type, org_name, country, status, role, grade, created_at, last_login_at";
+const USER_COLUMNS = "id, email, name, org_name, country, status, role, grade, created_at, last_login_at";
 
 async function getUser(env, id) {
   const u = await env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`).bind(id).first();
@@ -225,7 +222,7 @@ function adminEmails(env) {
 function toUser(u, env) {
   const bootstrapAdmin = adminEmails(env).includes(String(u.email).toLowerCase());
   return {
-    id: u.id, email: u.email, name: u.name, memberType: u.member_type,
+    id: u.id, email: u.email, name: u.name,
     orgName: u.org_name, country: u.country, status: u.status,
     grade: u.grade, role: u.role, isAdmin: u.role === "admin" || bootstrapAdmin, bootstrapAdmin,
     createdAt: u.created_at, lastLoginAt: u.last_login_at,
@@ -265,29 +262,26 @@ async function adminStats(env) {
   const r = await env.DB.prepare(`
     SELECT
       COUNT(*) AS total,
-      SUM(member_type = 'dojang') AS dojang,
-      SUM(member_type = 'master') AS master,
+      SUM(grade = 'premium') AS premium,
       SUM(status = 'pending') AS pending,
       SUM(status = 'suspended') AS suspended,
       SUM(grade = 'ambassador') AS ambassador,
       SUM(created_at >= datetime('now', '-7 days')) AS recent
     FROM users`).first();
   const n = (v) => Number(v || 0);
-  return json({ total: n(r.total), dojang: n(r.dojang), master: n(r.master), pending: n(r.pending), suspended: n(r.suspended), ambassador: n(r.ambassador), recent: n(r.recent) });
+  return json({ total: n(r.total), premium: n(r.premium), pending: n(r.pending), suspended: n(r.suspended), ambassador: n(r.ambassador), recent: n(r.recent) });
 }
 
 function buildFilter(url) {
   const where = [];
   const args = [];
   const q = clean(url.searchParams.get("q"), 100);
-  const type = url.searchParams.get("type");
   const status = url.searchParams.get("status");
   if (q) {
     where.push("(name LIKE ? OR email LIKE ? OR org_name LIKE ? OR country LIKE ?)");
     const like = `%${q.replace(/[%_]/g, "")}%`;
     args.push(like, like, like, like);
   }
-  if (MEMBER_TYPES.includes(type)) { where.push("member_type = ?"); args.push(type); }
   if (STATUSES.includes(status)) { where.push("status = ?"); args.push(status); }
   const grade = url.searchParams.get("grade");
   if (GRADES.includes(grade)) { where.push("grade = ?"); args.push(grade); }
@@ -314,11 +308,10 @@ async function adminCsv(env, url) {
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // prevent spreadsheet formula injection
     return `"${s.replace(/"/g, '""')}"`;
   };
-  const head = ["ID", "이름", "이메일", "회원유형", "도장명/소속", "국가", "상태", "등급", "권한", "가입일", "최근 로그인"];
-  const typeKo = { dojang: "회원 도장", master: "파견사범" };
+  const head = ["ID", "이름", "이메일", "도장명/소속", "국가", "상태", "등급", "권한", "가입일", "최근 로그인"];
   const statusKo = { active: "활성", pending: "승인 대기", suspended: "정지" };
   const rows = results.map((u) => [
-    u.id, u.name, u.email, typeKo[u.member_type] || u.member_type, u.org_name, u.country,
+    u.id, u.name, u.email, u.org_name, u.country,
     statusKo[u.status] || u.status, u.grade === "ambassador" ? "엠버서더" : "프리미엄", u.role === "admin" ? "관리자" : "회원", u.created_at, u.last_login_at || "",
   ].map(cell).join(","));
   const date = new Date().toISOString().slice(0, 10);
@@ -347,10 +340,6 @@ async function adminUpdate(request, env, target) {
   if (body.grade !== undefined) {
     if (!GRADES.includes(body.grade)) return json({ error: "bad_request" }, 400);
     sets.push("grade = ?"); args.push(body.grade);
-  }
-  if (body.memberType !== undefined) {
-    if (!MEMBER_TYPES.includes(body.memberType)) return json({ error: "bad_request" }, 400);
-    sets.push("member_type = ?"); args.push(body.memberType);
   }
   if (!sets.length) return json({ error: "bad_request" }, 400);
 
